@@ -31,6 +31,7 @@ try{
   page.on('request',req=>{if(/^https?:/.test(req.url()))errors.push(req.url())})
   await page.goto(pathToFileURL('dist/campfire.html').href+'?review&t=0')
   await page.waitForSelector('#boot',{state:'detached'})
+  assert.ok(await page.locator('#sound-hint').isHidden())
   const bar=page.locator('#bar'),slider=page.locator('#seek')
   const press=key=>page.keyboard.press(key)
   const time=()=>page.evaluate(()=>campfire.player.time())

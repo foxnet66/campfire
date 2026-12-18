@@ -7,6 +7,16 @@ export function controls(player,reset,review){
   const scrub=document.querySelector('#seek')
   const elapsed=document.querySelector('#elapsed')
   const button=document.querySelector('#toggle')
+  // Keep paused deep links and review captures free of overlays.
+  let soundHint
+  if(!review&&!player.paused&&window.AudioContext){
+    soundHint=document.querySelector('#sound-hint')
+    soundHint.classList.add('visible')
+    // A touch on the hint can synthesize a click on the newly revealed slider.
+    document.querySelector('canvas').addEventListener('touchend',e=>{
+      if(bar.classList.contains('visible')&&e.cancelable)e.preventDefault()
+    },{once:true,passive:false})
+  }
   scrub.max=DURATION
   document.querySelector('#length').textContent=stamp(DURATION)
   let timer,last=-1,stopped=null
@@ -30,6 +40,10 @@ export function controls(player,reset,review){
   }
   function tick(seconds){
     const t=wrap(seconds)
+    if(soundHint&&(player.playing||player.paused)){
+      soundHint.classList.remove('visible')
+      soundHint=null
+    }
     if(stopped!==player.paused){
       stopped=player.paused
       bar.classList.toggle('paused',stopped)

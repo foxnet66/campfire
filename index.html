@@ -15,6 +15,16 @@
     #boot{position:fixed;inset:0;display:grid;place-content:center;background:#090d14;transition:opacity .55s;pointer-events:none;z-index:2}
     #bar{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:14px;width:min(590px,92vw);padding:3px 20px 3px 6px;border-radius:32px;transform:translate(-50%,7px);opacity:0;visibility:hidden;transition:opacity .32s,transform .32s,visibility .32s;pointer-events:none;user-select:none;-webkit-user-select:none;background:#0d1016b5;border:1px solid #fff2;box-shadow:0 6px 26px #0005;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);color:#fff7eb;font-size:12px;font-variant-numeric:tabular-nums}
     #bar.visible{opacity:1;visibility:visible;transform:translate(-50%,0);pointer-events:auto}
+    @font-face{font-family:"Pinyon Script";src:url("./src/fonts/pinyon-script-latin.woff2?inline") format("woff2");font-display:swap}
+    #sound-hint{
+      position:fixed;left:50%;bottom:max(26px,calc(env(safe-area-inset-bottom) + 10px));transform:translateX(-50%);
+      font:clamp(30px,2.4vw,36px)/1.4 "Pinyon Script",cursive;white-space:nowrap;word-spacing:.06em;
+      color:#fff3dd;text-shadow:0 1px 3px #100905,0 1px 9px #0c0705,0 0 22px #000b;
+      pointer-events:none;user-select:none;-webkit-user-select:none;opacity:0;visibility:hidden;
+      transition:opacity .22s,visibility .22s
+    }
+    #bar:not(.visible) + #sound-hint.visible{opacity:1;visibility:visible;transition:opacity .7s .55s,visibility 0s .55s}
+    @media(max-height:480px){#sound-hint{font-size:26px;bottom:max(14px,env(safe-area-inset-bottom))}}
     button{display:grid;place-items:center;width:40px;height:40px;flex-shrink:0;border:none;background:transparent;color:inherit;border-radius:50%;cursor:pointer;padding:0}
     button:hover{background:#ffffff18}
     svg{height:16px;width:16px;fill:currentColor}
@@ -28,7 +38,7 @@
   </style>
 </head>
 <body>
-  <canvas aria-label="Campfire. Tap to enable sound and show playback controls. Drag to orbit. Pinch or scroll to zoom."></canvas>
+  <canvas aria-label="Campfire. Tap or click for sound and playback controls. Drag to orbit. Pinch or scroll to zoom."></canvas>
   <div id="boot"></div>
   <div id="bar" role="group" aria-label="Playback controls">
     <button id="toggle" aria-label="Pause">
@@ -38,5 +48,6 @@
     <input id="seek" type="range" min="0" max="143.2" step="0.01" value="0" aria-label="Playback position">
     <span id="length">2:23</span>
   </div>
+  <div id="sound-hint" aria-hidden="true">— Tap for sound —</div>
   <script type="module" src="./src/main.js"></script>
 </body></html>

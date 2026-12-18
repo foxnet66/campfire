@@ -16,7 +16,7 @@ The storm contains bright lightning flashes and thunder.
 
 ## Controls
 
-Tap or click the scene to enable sound and reveal the playback bar. It fades after 3.5 seconds. Drag the playhead backwards to hear the stereo mix rewind.
+Tap or click anywhere in the scene to enable sound and reveal the playback bar. The “Tap for sound” hint fades when the audio starts. The bar fades after 3.5 seconds. Drag the playhead backwards to hear the stereo mix rewind.
 
 | Input | Action |
 | --- | --- |
@@ -93,5 +93,7 @@ The [Pages workflow](.github/workflows/pages.yml) runs on pushes to `main` and o
 ## Credits
 
 Created by [LazyLuigi](https://github.com/LazyLuigi) · [@thelazyluigi](https://x.com/thelazyluigi) with [Three.js r187](https://github.com/mrdoob/three.js). The fire simulation grew out of work on Yslandia.
+
+The opening hint uses [Pinyon Script](https://github.com/SorkinType/Pinyon) under the [SIL Open Font License](src/fonts/OFL.txt).
 
 Music by **smartpolyphony410** — **Rubato 晨光**. The project includes the stereo mix. The original music track stays local. The [ambience generator](scripts/ambience.mjs) synthesizes the environmental sounds.

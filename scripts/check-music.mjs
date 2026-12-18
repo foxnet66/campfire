@@ -28,10 +28,20 @@ try{
   await page.goto(pathToFileURL('dist/campfire.html').href)
   await page.waitForSelector('#boot',{state:'detached'})
   const bar=page.locator('#bar'),slider=page.locator('#seek'),toggle=page.locator('#toggle')
+  const hint=page.locator('#sound-hint')
   assert.ok(await bar.isHidden())
   assert.equal(await page.evaluate(()=>voices.length),0)
-  await page.touchscreen.tap(186,345)
+  await hint.waitFor({state:'visible'})
+  assert.equal((await hint.innerText()).trim(),'— Tap for sound —')
+  assert.ok(await page.evaluate(()=>document.fonts.check('30px "Pinyon Script"')))
+  const cue=await hint.boundingBox()
+  const beforeTap=Number(await slider.inputValue())
+  await page.touchscreen.tap(cue.x+cue.width/2,cue.y+cue.height/2)
   await page.waitForFunction(()=>voices[0]?.node.context.state==='running')
+  await hint.waitFor({state:'hidden'})
+  assert.ok(await bar.isVisible())
+  // The tap that reveals the bar must never seek the track underneath it.
+  assert.ok(Math.abs(Number(await slider.inputValue())-beforeTap)<3)
   const track=await page.evaluate(()=>{
     const {buffer,playbackRate}=voices[0].node
     return {duration:buffer.duration/playbackRate.value,channels:buffer.numberOfChannels}
@@ -71,6 +81,7 @@ try{
   await page.keyboard.press('m')
   await page.waitForFunction(()=>bus.gain.value>.99)
   await bar.waitFor({state:'hidden',timeout:8500})
+  assert.ok(await hint.isHidden())
   assert.deepEqual(errors,[])
   console.log('Touch unlock, stereo clock, pause, reversed PCM, scrub resume, mute and auto-hide passed.')
 }finally{await browser.close()}
