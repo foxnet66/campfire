@@ -1,0 +1,25 @@
+{
+  "name": "campfire",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build && node scripts/standalone.mjs",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "node scripts/inspect.mjs",
+    "check": "npm run build && node scripts/check.mjs && node scripts/check-music.mjs",
+    "fire": "node scripts/bake.mjs",
+    "ambience": "node scripts/ambience.mjs && node scripts/mix.mjs",
+    "film:story": "npm run build && node scripts/film.mjs --story",
+    "film:music": "npm run build && node scripts/film.mjs --music",
+    "film": "npm run build && node scripts/film.mjs"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "vite": "6.4.6",
+    "playwright-core": "1.58.2"
+  }
+}

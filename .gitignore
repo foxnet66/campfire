@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.dream-loop/
+*.mp4
+*.h264
+*.log
+.DS_Store
+.env
+.env.*
+audio/*.mp3
+!audio/campfire.mp3
+!package-lock.json
