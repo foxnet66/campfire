@@ -2,6 +2,8 @@
 
 **[Explore the live scene](https://lazyluigi.github.io/campfire/)** · [Run locally](#run-locally) · [Rendering and performance](docs/rendering.md) · [Fire, weather and sound](docs/effects.md)
 
+**[Mac 动态壁纸 / macOS wallpaper](macos/README.md)** · `npm run wallpaper` builds a silent menu bar app and a time-based HEIC in `release/`.
+
 Three days pass in **143.2 seconds** on an alpine ridge. Hail knocks the fire down to a single ember. On the second night, the northern lights sweep across fresh snow. By the third morning, sunlight catches the ice as it melts.
 
 Three.js renders the scene in real time using WebGL 2. Pause anywhere, move around the fire and look back across the valley. Each image below opens the scene at the instant it was captured.

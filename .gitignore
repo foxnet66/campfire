@@ -10,3 +10,4 @@ dist/
 audio/*.mp3
 !audio/campfire.mp3
 !package-lock.json
+/release/

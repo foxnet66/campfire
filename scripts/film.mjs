@@ -5,10 +5,11 @@ import {launchChrome} from './browser.mjs'
 import {pathToFileURL} from 'node:url'
 import {appendFile,writeFile,mkdir} from 'node:fs/promises'
 import {execFileSync} from 'node:child_process'
-const W=Number(process.env.W||1920),H=Number(process.env.H||1080)
-const story=process.argv.includes('--story'),fps=30
+const wallpaper=process.argv.includes('--wallpaper')
+const W=Number(process.env.W||(wallpaper?2880:1920)),H=Number(process.env.H||(wallpaper?1800:1080))
+const story=wallpaper||process.argv.includes('--story'),fps=30
 const frames=story?Math.round(fps*DURATION):Number(process.env.FRAMES||840)
-const work=story?'.dream-loop/three-days.h264':'.dream-loop/take.h264'
+const work=wallpaper?'.dream-loop/wallpaper.hevc':story?'.dream-loop/three-days.h264':'.dream-loop/take.h264'
 await mkdir('.dream-loop',{recursive:true})
 await writeFile(work,'')
 const browser=await launchChrome('--disable-background-timer-throttling','--disable-renderer-backgrounding')
@@ -19,18 +20,20 @@ try{
   await page.exposeFunction('savePart',part=>appendFile(work,Buffer.from(part,'base64')))
   await page.goto(pathToFileURL('dist/campfire.html').href+'?review&t=0.62&scale=1')
   await page.waitForFunction(()=>window.campfire?.frames>=4,null,{timeout:20000})
-  await page.evaluate(async({W,H,frames,fps,story})=>{
+  await page.evaluate(async({W,H,frames,fps,story,wallpaper})=>{
     const b=window.campfire,screen=document.querySelector('canvas')
     b.renderer.setAnimationLoop(null)
-    const config={codec:'avc1.64002a',width:W,height:H,bitrate:23_000_000,framerate:fps,
-      avc:{format:'annexb'},latencyMode:'realtime'}
+    const config={width:W,height:H,bitrate:23_000_000,framerate:fps,latencyMode:'realtime',
+      ...(wallpaper?{codec:'hvc1.1.6.L150.B0',hevc:{format:'annexb'}}
+        :{codec:'avc1.64002a',avc:{format:'annexb'}})}
     const {supported}=await VideoEncoder.isConfigSupported(config)
-    if(!supported)throw Error('AVC encoding unavailable')
-    let queue=[],failure
+    if(!supported)throw Error(config.codec+' encoding unavailable')
+    let queue=[],failure,encoded=0
     const encoder=new VideoEncoder({output(chunk){
       const bytes=new Uint8Array(chunk.byteLength)
       chunk.copyTo(bytes)
       queue.push(bytes)
+      encoded++
     },error(err){failure=err.message}})
     encoder.configure(config)
     const flush=async()=>{
@@ -66,7 +69,8 @@ try{
         lift:-.035*(1-Math.cos(theta*3))-.064*coming+.14*ember,
         zoom:1-.06*(1-Math.cos(theta*2))-.244*ember+.047*coming
       }
-      b.frame(t,undefined,pose)
+      // Keep the horizon and the objects behind desktop icons stationary.
+      b.frame(t,undefined,wallpaper?{pan:0,lift:0,zoom:1}:pose)
       if(t<frames/fps-2.8)return screen
       // Advection never resets in the interactive scene. For the finite
       // clip, blend two moving skies and flames at identical solar times.
@@ -89,12 +93,13 @@ try{
     }
     if(failure)throw Error(failure)
     await flush();encoder.close()
-  },{W,H,frames,fps,story})
+    if(encoded!==frames)throw Error(`Expected ${frames} frames, encoded ${encoded}`)
+  },{W,H,frames,fps,story,wallpaper})
 }finally{await browser.close()}
 const music=process.argv.includes('--music')
 const duration=frames/fps
 const intro=Math.min(5,duration/2),outro=Math.min(3,duration/2)
-const mix=story?[
+const mix=wallpaper?['-an','-tag:v','hvc1']:story?[
   '-i','audio/campfire.mp3','-map','0:v:0','-map','1:a:0','-t',String(duration),'-c:a','aac','-b:a','256k'
 ]:music?[
   '-stream_loop','-1','-i','audio/Rubato晨光.mp3','-map','0:v:0','-map','1:a:0',
@@ -102,7 +107,7 @@ const mix=story?[
   '-af',`volume=0.65,afade=t=in:d=${intro}:curve=qsin,afade=t=out:st=${duration-outro}:d=${outro}:curve=qsin`
 ]:['-an']
 execFileSync('ffmpeg',[
-  '-hide_banner','-loglevel','error','-y','-r',String(fps),'-f','h264','-i',work,
+  '-hide_banner','-loglevel','error','-y','-r',String(fps),'-f',wallpaper?'hevc':'h264','-i',work,
   ...mix,'-vcodec','copy','-movflags','+faststart',
-  process.env.FILE||(story?'campfire-story.mp4':music?'campfire-rubato.mp4':'campfire.mp4')
+  process.env.FILE||(wallpaper?'.dream-loop/Campfire.mp4':story?'campfire-story.mp4':music?'campfire-rubato.mp4':'campfire.mp4')
 ],{stdio:'inherit'})
